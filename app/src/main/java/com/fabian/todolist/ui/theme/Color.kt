@@ -44,4 +44,5 @@ object AppColors {
     val SettingsSecurity = Color(0xFFE53935)
     val SettingsUpdates = Color(0xFF00897B)
     val SettingsChangelog = Color(0xFF5C6BC0)
+    val SettingsQuickConfig = Color(0xFF0288D1)
 }

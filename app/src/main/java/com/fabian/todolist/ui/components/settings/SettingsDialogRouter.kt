@@ -141,4 +141,14 @@ fun SettingsDialogRouter(
             onBackClick = { onDestinationChanged(SettingsDestinations.NONE) }
         )
     }
+
+    if (currentDestination == SettingsDestinations.QUICK_CONFIG) {
+        com.fabian.todolist.ui.QuickConfigScreen(
+            settingsViewModel = settingsViewModel,
+            authViewModel = authViewModel,
+            isRevisit = true,
+            onFinish = { onDestinationChanged(SettingsDestinations.NONE) },
+            onSkip = { onDestinationChanged(SettingsDestinations.NONE) }
+        )
+    }
 }

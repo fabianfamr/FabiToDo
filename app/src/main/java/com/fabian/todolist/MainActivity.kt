@@ -159,20 +159,23 @@ class MainActivity : AppCompatActivity() {
           val localPrefs = remember { context.getSharedPreferences("fabitodo_preferences", android.content.Context.MODE_PRIVATE) }
           var hasPromptedSignIn by remember { mutableStateOf(localPrefs.getBoolean("has_prompted_google_signin", false)) }
           var hasCompletedFirstLaunch by remember { mutableStateOf(localPrefs.getBoolean("has_completed_first_launch", false)) }
+          var hasCompletedQuickConfig by rememberSaveable {
+            mutableStateOf(localPrefs.getBoolean("quick_config_completed", false))
+          }
 
           val coroutineScope = rememberCoroutineScope()
           val navController = rememberNavController()
           val transition = remember { com.fabian.todolist.ui.PixelTransitionState() }
 
-          LaunchedEffect(hasCompletedFirstLaunch) {
-            if (hasCompletedFirstLaunch) {
-              kotlinx.coroutines.delay(1200)
+          LaunchedEffect(hasCompletedQuickConfig) {
+            if (hasCompletedQuickConfig) {
+              kotlinx.coroutines.delay(1450)
               transition.dismiss()
             }
           }
 
-          LaunchedEffect(currentUser, transition.running.value, requireBiometrics) {
-            if (!transition.running.value && !requireBiometrics && currentUser == null && !hasPromptedSignIn) {
+          LaunchedEffect(currentUser, transition.running.value, requireBiometrics, hasCompletedQuickConfig) {
+            if (hasCompletedQuickConfig && !transition.running.value && !requireBiometrics && currentUser == null && !hasPromptedSignIn) {
               hasPromptedSignIn = true
               localPrefs.edit().putBoolean("has_prompted_google_signin", true).apply()
               authViewModel.signInWithGoogle(context)
@@ -212,9 +215,9 @@ class MainActivity : AppCompatActivity() {
                   if (isRunning) {
                     Modifier.graphicsLayer {
                       val t = transition.progress.value
-                      alpha = 1f // Solid reveal behind the dissolving black splash to avoid any transparency gaps
-                      scaleX = com.fabian.todolist.ui.lerp(0.99f, 1f, t)
-                      scaleY = com.fabian.todolist.ui.lerp(0.99f, 1f, t)
+                      alpha = 1f
+                      scaleX = com.fabian.todolist.ui.lerp(0.985f, 1f, t)
+                      scaleY = com.fabian.todolist.ui.lerp(0.985f, 1f, t)
                     }
                   } else Modifier
                 )
@@ -235,10 +238,34 @@ class MainActivity : AppCompatActivity() {
               }
             }
 
+            val completeQuickConfig: () -> Unit = {
+              localPrefs.edit()
+                .putBoolean("quick_config_completed", true)
+                .putBoolean("has_completed_first_launch", true)
+                .apply()
+              hasCompletedFirstLaunch = true
+              hasCompletedQuickConfig = true
+              settingsViewModel.setOnboardingCompleted(true)
+            }
+
+            AnimatedVisibility(
+              visible = !isRunning && !hasCompletedQuickConfig,
+              enter = fadeIn(animationSpec = tween(280)) + scaleIn(initialScale = 0.97f, animationSpec = tween(280)),
+              exit = fadeOut(animationSpec = tween(260)) + scaleOut(targetScale = 1.02f, animationSpec = tween(260))
+            ) {
+              com.fabian.todolist.ui.QuickConfigScreen(
+                settingsViewModel = settingsViewModel,
+                authViewModel = authViewModel,
+                isRevisit = false,
+                onFinish = completeQuickConfig,
+                onSkip = completeQuickConfig
+              )
+            }
+
             if (isRunning) {
               com.fabian.todolist.ui.PixelSplashScene(
                 t = transition.progress.value,
-                isFirstLaunch = !hasCompletedFirstLaunch,
+                isFirstLaunch = !hasCompletedQuickConfig,
                 onStartClick = {
                   localPrefs.edit().putBoolean("has_completed_first_launch", true).apply()
                   hasCompletedFirstLaunch = true

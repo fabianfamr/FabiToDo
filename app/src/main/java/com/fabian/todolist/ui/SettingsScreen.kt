@@ -35,6 +35,7 @@ import androidx.compose.material.icons.rounded.Notifications
 import androidx.compose.material.icons.rounded.Palette
 import androidx.compose.material.icons.rounded.SystemUpdate
 import androidx.compose.material.icons.rounded.TouchApp
+import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -80,6 +81,7 @@ object SettingsDestinations {
     const val ABOUT = "about"
     const val UPDATES = "updates"
     const val CHANGELOG = "changelog"
+    const val QUICK_CONFIG = "quick_config"
 }
 
 object SettingsDimens {
@@ -191,6 +193,10 @@ fun SettingsPreferencesDialog(
     val titleChangelog = stringResource(R.string.settings_changelog_title)
     val descChangelog = stringResource(R.string.settings_changelog_desc)
     val synChangelog = stringResource(R.string.synonyms_changelog)
+
+    val titleQuickConfig = stringResource(R.string.settings_quick_config_title)
+    val descQuickConfig = stringResource(R.string.settings_quick_config_desc)
+    val synQuickConfig = stringResource(R.string.synonyms_quick_config)
 
     val hasRemoteUpdate = updateState.status == UpdateStatus.UPDATE_AVAILABLE &&
         updateState.latestRelease != null
@@ -324,6 +330,15 @@ fun SettingsPreferencesDialog(
                 icon = Icons.Rounded.History,
                 iconColor = AppColors.SettingsChangelog,
                 testTag = "settings_item_changelog"
+            ),
+            SettingsMenuEntry(
+                destination = SettingsDestinations.QUICK_CONFIG,
+                title = titleQuickConfig,
+                subtitle = descQuickConfig,
+                synonyms = synQuickConfig,
+                icon = Icons.Rounded.Tune,
+                iconColor = AppColors.SettingsQuickConfig,
+                testTag = "settings_item_quick_config"
             ),
             SettingsMenuEntry(
                 destination = SettingsDestinations.ABOUT,
@@ -737,7 +752,7 @@ fun SettingsPreferencesDialog(
                                         Spacer(modifier = Modifier.height(10.dp))
                                     }
 
-                                    // Group 5: System, Updates & Changelog
+                                    // Group 5: System, Updates & QuickConfig
                                     item(key = "group_system_updates") {
                                         ExpressiveSectionHeader(
                                             title = stringResource(R.string.settings_section_system),
@@ -745,11 +760,20 @@ fun SettingsPreferencesDialog(
                                         )
                                         SettingsExpressiveGroup {
                                             SettingsExpressiveItem(
+                                                title = titleQuickConfig,
+                                                subtitle = descQuickConfig,
+                                                icon = Icons.Rounded.Tune,
+                                                iconContainerColor = AppColors.SettingsQuickConfig,
+                                                shape = expressiveItemShape(0, 4),
+                                                onClick = { currentDestination = SettingsDestinations.QUICK_CONFIG },
+                                                testTag = "settings_item_quick_config"
+                                            )
+                                            SettingsExpressiveItem(
                                                 title = titleUpdates,
                                                 subtitle = descUpdates,
                                                 icon = Icons.Rounded.SystemUpdate,
                                                 iconContainerColor = AppColors.SettingsUpdates,
-                                                shape = expressiveItemShape(0, 3),
+                                                shape = expressiveItemShape(1, 4),
                                                 badgeText = updatesBadgeText,
                                                 badgeColor = updatesBadgeColor,
                                                 onClick = { currentDestination = SettingsDestinations.UPDATES },
@@ -760,7 +784,7 @@ fun SettingsPreferencesDialog(
                                                 subtitle = descChangelog,
                                                 icon = Icons.Rounded.History,
                                                 iconContainerColor = AppColors.SettingsChangelog,
-                                                shape = expressiveItemShape(1, 3),
+                                                shape = expressiveItemShape(2, 4),
                                                 onClick = { currentDestination = SettingsDestinations.CHANGELOG },
                                                 testTag = "settings_item_changelog"
                                             )
@@ -769,7 +793,7 @@ fun SettingsPreferencesDialog(
                                                 subtitle = descAbout,
                                                 icon = Icons.Default.Info,
                                                 iconContainerColor = AppColors.Info,
-                                                shape = expressiveItemShape(2, 3),
+                                                shape = expressiveItemShape(3, 4),
                                                 onClick = { currentDestination = SettingsDestinations.ABOUT },
                                                 testTag = "settings_item_about"
                                             )

@@ -25,10 +25,21 @@ data class ChangelogEntry(
 object ChangelogRepository {
     fun getEntries(): List<ChangelogEntry> = listOf(
         ChangelogEntry(
+            version = "2.1.0",
+            titleRes = R.string.changelog_v210_title,
+            date = "2026-12-03",
+            isCurrent = true,
+            changes = listOf(
+                ChangelogChange(ChangeCategory.NEW, R.string.changelog_v210_new_1),
+                ChangelogChange(ChangeCategory.NEW, R.string.changelog_v210_new_2),
+                ChangelogChange(ChangeCategory.IMPROVED, R.string.changelog_v210_imp_1)
+            )
+        ),
+        ChangelogEntry(
             version = "2.0.0",
             titleRes = R.string.changelog_v200_title,
             date = "2026-12-03",
-            isCurrent = true,
+            isCurrent = false,
             changes = listOf(
                 ChangelogChange(ChangeCategory.NEW, R.string.changelog_v200_new_1),
                 ChangelogChange(ChangeCategory.NEW, R.string.changelog_v200_new_2),

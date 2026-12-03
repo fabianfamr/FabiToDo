@@ -369,4 +369,40 @@
     <string name="changelog_v139_title">AI Subtask Breakdown &amp; Quick Add</string>
     <string name="changelog_v139_imp_1">Enhanced Gemini task breakdown prompts with structured priorities and categories.</string>
     <string name="changelog_v139_fix_1">Improved shared text intent handling when the application is already open.</string>
+
+    <!-- FabiPlayer-style Entrance & QuickConfig Setup -->
+    <string name="splash_start_setup">Start setup</string>
+    <string name="settings_quick_config_title">QuickConfig</string>
+    <string name="settings_quick_config_desc">Review initial profile, appearance, alerts, and update preferences</string>
+    <string name="synonyms_quick_config">quickconfig onboarding initial setup wizard startup profile welcome</string>
+    <string name="quick_config_title">QuickConfig</string>
+    <string name="quick_config_step_counter">Step %1$d of %2$d</string>
+    <string name="quick_config_skip">Skip</string>
+    <string name="quick_config_prev">Back</string>
+    <string name="quick_config_next">Next</string>
+    <string name="quick_config_finish">Finish setup</string>
+    <string name="quick_config_step_welcome_title">Welcome to FabiToDo</string>
+    <string name="quick_config_step_welcome_desc">Adjust your essential preferences in four brief steps. You can change any of these options later from Settings.</string>
+    <string name="quick_config_name_label">Your display name (optional)</string>
+    <string name="quick_config_name_placeholder">Example: Fabian</string>
+    <string name="quick_config_account_title">Account &amp; Synchronization</string>
+    <string name="quick_config_local_mode_note">You can use FabiToDo immediately in local storage mode, or link a Google account to synchronize tasks across devices.</string>
+    <string name="quick_config_step_appearance_title">Appearance &amp; Region</string>
+    <string name="quick_config_step_appearance_desc">Select how FabiToDo adapts to your device theme, accent palette, language, and clock format.</string>
+    <string name="quick_config_step_alerts_title">Reminders &amp; Updates</string>
+    <string name="quick_config_step_alerts_desc">Configure task reminder timing, notification permissions, and background release checks.</string>
+    <string name="quick_config_grant_notif_permission">Allow notification permission</string>
+    <string name="quick_config_step_summary_title">Configuration Summary</string>
+    <string name="quick_config_step_summary_desc">Confirm your selected preferences before opening your task workspace.</string>
+    <string name="quick_config_summary_default_profile">Local user</string>
+    <string name="quick_config_summary_profile">Profile &amp; Storage</string>
+    <string name="quick_config_summary_locale">Language &amp; Clock</string>
+    <string name="quick_config_status_enabled">Enabled</string>
+    <string name="quick_config_status_disabled">Disabled</string>
+    <string name="quick_config_summary_footer">All preferences are saved automatically and can be adjusted at any time from System &amp; Updates in Settings.</string>
+
+    <string name="changelog_v210_title">Expressive Entrance &amp; QuickConfig Setup</string>
+    <string name="changelog_v210_new_1">Added a FabiPlayer-inspired Pixel Material 3 Expressive entrance animation with morphing geometric shapes and radial reveal.</string>
+    <string name="changelog_v210_new_2">Added QuickConfig, a four-step initial setup flow covering profile, Google account or local mode, appearance, language, alerts, and updates.</string>
+    <string name="changelog_v210_imp_1">Added direct access to QuickConfig from System &amp; Updates in Settings and deferred automatic sign-in prompts until setup finishes.</string>
 </resources>

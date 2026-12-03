@@ -369,4 +369,40 @@
     <string name="changelog_v139_title">Subtareas con IA y Añadido Rápido</string>
     <string name="changelog_v139_imp_1">Optimización de las instrucciones para desglose inteligente de tareas con prioridades y categorías sugeridas.</string>
     <string name="changelog_v139_fix_1">Mejora en la recepción de texto compartido cuando la aplicación ya se encuentra abierta.</string>
+
+    <!-- Entrada estilo FabiPlayer y QuickConfig -->
+    <string name="splash_start_setup">Iniciar configuración</string>
+    <string name="settings_quick_config_title">QuickConfig</string>
+    <string name="settings_quick_config_desc">Revisar perfil inicial, apariencia, recordatorios y actualizaciones</string>
+    <string name="synonyms_quick_config">quickconfig configuracion inicio asistente bienvenida perfil inicial</string>
+    <string name="quick_config_title">QuickConfig</string>
+    <string name="quick_config_step_counter">Paso %1$d de %2$d</string>
+    <string name="quick_config_skip">Omitir</string>
+    <string name="quick_config_prev">Anterior</string>
+    <string name="quick_config_next">Siguiente</string>
+    <string name="quick_config_finish">Finalizar configuración</string>
+    <string name="quick_config_step_welcome_title">Bienvenido a FabiToDo</string>
+    <string name="quick_config_step_welcome_desc">Configura tus preferencias principales en cuatro pasos breves. Podrás modificar cualquiera de estos ajustes más adelante.</string>
+    <string name="quick_config_name_label">Tu nombre para mostrar (opcional)</string>
+    <string name="quick_config_name_placeholder">Ejemplo: Fabián</string>
+    <string name="quick_config_account_title">Cuenta y Sincronización</string>
+    <string name="quick_config_local_mode_note">Puedes utilizar FabiToDo de inmediato en modo local o vincular tu cuenta de Google para sincronizar tareas entre dispositivos.</string>
+    <string name="quick_config_step_appearance_title">Apariencia e Idioma</string>
+    <string name="quick_config_step_appearance_desc">Define el tema visual, el color de acento, el idioma de la interfaz y el formato horario.</string>
+    <string name="quick_config_step_alerts_title">Recordatorios y Actualizaciones</string>
+    <string name="quick_config_step_alerts_desc">Configura el permiso de notificaciones, la anticipación de avisos y la búsqueda automática de nuevas versiones.</string>
+    <string name="quick_config_grant_notif_permission">Conceder permiso de notificaciones</string>
+    <string name="quick_config_step_summary_title">Resumen de Configuración</string>
+    <string name="quick_config_step_summary_desc">Verifica tus preferencias seleccionadas antes de acceder a tus tareas.</string>
+    <string name="quick_config_summary_default_profile">Usuario local</string>
+    <string name="quick_config_summary_profile">Perfil y Almacenamiento</string>
+    <string name="quick_config_summary_locale">Idioma y Reloj</string>
+    <string name="quick_config_status_enabled">Activado</string>
+    <string name="quick_config_status_disabled">Desactivado</string>
+    <string name="quick_config_summary_footer">Todas las opciones se guardan automáticamente y puedes ajustarlas cuando lo necesites desde Sistema y Actualizaciones en Ajustes.</string>
+
+    <string name="changelog_v210_title">Animación de Entrada y QuickConfig</string>
+    <string name="changelog_v210_new_1">Nueva animación de entrada estilo FabiPlayer con geometría Pixel Material 3 Expressive, texto escalonado y revelación radial.</string>
+    <string name="changelog_v210_new_2">Nuevo asistente de configuración inicial QuickConfig en cuatro pasos para perfil, cuenta, tema, idioma, recordatorios y actualizaciones.</string>
+    <string name="changelog_v210_imp_1">Acceso directo a QuickConfig desde Sistema y Actualizaciones en Ajustes y espera controlada antes de solicitar inicio de sesión.</string>
 </resources>
