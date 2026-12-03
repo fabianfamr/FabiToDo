@@ -1,11 +1,9 @@
 package com.fabian.todolist.util
 
-import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
-import android.os.Build
 import android.util.Log
 import androidx.core.app.NotificationCompat
 import androidx.work.ExistingPeriodicWorkPolicy
@@ -22,15 +20,11 @@ import java.util.concurrent.TimeUnit
 import kotlin.random.Random
 
 object QuickAddNotificationHelper {
-    private const val CHANNEL_ID = "fabitodo_quick_add_channel"
     private const val NOTIFICATION_ID = 9999
     private const val UNIQUE_WORK_NAME = "fabitodo_quick_add_periodic_work"
 
-    // Dynamic suggestions are now pulled from strings.xml (quick_add_suggestions)
-
-
     /**
-     * Fetches a friendly, dynamic, highly motivating prompt for recording tasks from Gemini API.
+     * Fetches a clear, serious, contextual prompt for recording tasks from Gemini API.
      * Returns null if key is not configured or in case of other errors, allowing graceful offline fallback.
      */
     suspend fun fetchDynamicMotivation(context: Context): String? {
@@ -38,7 +32,7 @@ object QuickAddNotificationHelper {
         val aiKeyType = prefs.getString("ai_key_type", "public") ?: "public"
         val userKey = SecurityCryptoHelper.readAndMigrateApiKey(prefs)
         val key = if (userKey.isNotBlank()) userKey else com.fabian.todolist.BuildConfig.GEMINI_API_KEY
-        val model = prefs.getString("ai_model", "gemini-3.5-flash-lite") ?: "gemini-3.5-flash-lite"
+        val model = prefs.getString("ai_model", "gemini-3.8-flash") ?: "gemini-3.8-flash"
         val useLowLatency = prefs.getBoolean("ai_low_latency_mode", true)
 
         val currentLocale = context.resources.configuration.locales.get(0)
@@ -60,22 +54,22 @@ object QuickAddNotificationHelper {
 
         val prompt = if (isSpanish) {
             """
-            Estamos a día $dayOfWeekName y el reloj marca las $hour:00 h ($timeOfDaySegment).
-            Escribe una sola frase empática, alegre y breve (máximo 85 caracteres) que me inspire a abrir la app FabiToDo y registrar mis tareas.
-            Ajusta el tono a la hora y día (energía al arrancar la mañana, enfoque al mediodía, calma de noche o serenidad de fin de semana).
-            No incluyas hashtags, comillas ni formato markdown.
+            Hoy es $dayOfWeekName y son las $hour:00 h ($timeOfDaySegment).
+            Escribe una sola frase empática, clara, seria y breve (máximo 85 caracteres) para animar al usuario a abrir FabiToDo y organizar sus tareas pendientes.
+            Ajusta el tono al momento del día sin exageraciones ni humor artificial.
+            No incluyas emojis, hashtags, comillas ni formato markdown.
             """.trimIndent()
         } else {
             """
             Today is $dayOfWeekName and the current local hour is $hour:00 ($timeOfDaySegment).
-            Write a single brief, encouraging, and serious reminder sentence (maximum 85 characters) to motivate me to open FabiToDo and record my pending tasks for today.
-            Tailor the tone to the time of day and the week (active morning starter, focused afternoon boost, calm evening wrap-up, or relaxed weekend rhythm).
+            Write a single brief, encouraging, and serious reminder sentence (maximum 85 characters) to invite the user to open FabiToDo and record pending tasks.
+            Tailor the tone naturally to the time of day without exaggeration.
             IMPORTANT: Write your answer in $responseLanguageName.
-            No hashtags, no quotes, and no markdown format.
+            No emojis, no hashtags, no quotes, and no markdown format.
             """.trimIndent()
         }
 
-        val systemInstruction = "You are a context-aware, empathetic task companion. Always write exactly one brief line, strictly under 85 characters, with no formatting, quotes, or markdown."
+        val systemInstruction = "You are a clear, empathetic, and serious productivity assistant. Always write exactly one brief line, strictly under 85 characters, with no emojis, formatting, quotes, or markdown."
 
         return try {
             val hasValidCustomKey = key.isNotBlank() &&
@@ -110,18 +104,7 @@ object QuickAddNotificationHelper {
     }
 
     fun showQuickAddNotification(context: Context, customMessage: String? = null) {
-        val notificationManager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
-        
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            val name = context.getString(R.string.quick_add_notification_channel_name)
-            val descriptionText = context.getString(R.string.settings_quick_add_notification_desc)
-            val importance = NotificationManager.IMPORTANCE_DEFAULT // Default so it triggers a light alert if configured
-            val channel = NotificationChannel(CHANNEL_ID, name, importance).apply {
-                description = descriptionText
-                setShowBadge(true)
-            }
-            notificationManager.createNotificationChannel(channel)
-        }
+        NotificationChannelManager.ensureAllChannels(context)
 
         val intent = Intent(context, MainActivity::class.java).apply {
             action = "com.fabian.todolist.ACTION_ADD_TASK"
@@ -143,7 +126,6 @@ object QuickAddNotificationHelper {
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
 
-        // Choose a random dynamic suggestion based on app language context if no custom AI message is provided
         val suggestions = context.resources.getStringArray(R.array.quick_add_suggestions)
         val randomSuggestion = customMessage ?: if (suggestions.isNotEmpty()) {
             suggestions[Random.nextInt(suggestions.size)]
@@ -151,16 +133,17 @@ object QuickAddNotificationHelper {
             context.getString(R.string.quick_add_fallback_message)
         }
 
-        val notification = NotificationCompat.Builder(context, CHANNEL_ID)
+        val notification = NotificationCompat.Builder(context, NotificationChannelManager.CHANNEL_QUICK_ADD)
             .setSmallIcon(R.drawable.ic_notification_checkmark)
             .setContentTitle(context.getString(R.string.quick_add_notification_title))
             .setContentText(randomSuggestion)
+            .setStyle(NotificationCompat.BigTextStyle().bigText(randomSuggestion))
             .setPriority(NotificationCompat.PRIORITY_DEFAULT)
-            .setOngoing(false) // Permite descartar deslizando (swipe to dismiss)
-            .setAutoCancel(true) // Cierra al hacer click en ella
+            .setOngoing(false)
+            .setAutoCancel(true)
             .setContentIntent(pendingIntent)
             .addAction(
-                android.R.drawable.ic_input_add,
+                R.drawable.ic_svg_add,
                 buttonTitle,
                 buttonPendingIntent
             )
@@ -168,7 +151,7 @@ object QuickAddNotificationHelper {
             .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
             .build()
 
-        notificationManager.notify(NOTIFICATION_ID, notification)
+        NotificationChannelManager.notifySafely(context, NOTIFICATION_ID, notification)
     }
 
     fun cancelQuickAddNotification(context: Context) {

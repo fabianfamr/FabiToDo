@@ -7,7 +7,11 @@ import androidx.lifecycle.AndroidViewModel
 import com.fabian.todolist.data.AppDatabase
 import com.fabian.todolist.data.SystemCategory
 import com.fabian.todolist.data.TaskRepository
+import com.fabian.todolist.data.update.AppUpdateManager
+import com.fabian.todolist.data.update.AppUpdateUiState
+import com.fabian.todolist.util.AlarmSchedulerHelper
 import com.fabian.todolist.util.SecurityCryptoHelper
+import com.fabian.todolist.worker.UpdateCheckWorker
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -17,10 +21,16 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import androidx.lifecycle.viewModelScope
+import androidx.work.Constraints
+import androidx.work.ExistingPeriodicWorkPolicy
+import androidx.work.NetworkType
+import androidx.work.PeriodicWorkRequestBuilder
+import androidx.work.WorkManager
 import org.json.JSONArray
 import org.json.JSONObject
 import com.fabian.todolist.util.QuickAddNotificationHelper
 import java.util.Locale
+import java.util.concurrent.TimeUnit
 import javax.inject.Inject
 
 @HiltViewModel
@@ -28,8 +38,11 @@ class SettingsViewModel @Inject constructor(
     application: Application,
     private val repository: TaskRepository,
     private val firestoreSyncManager: com.fabian.todolist.data.sync.FirestoreSyncManager,
-    private val appDatabase: AppDatabase
+    private val appDatabase: AppDatabase,
+    private val appUpdateManager: AppUpdateManager
 ) : AndroidViewModel(application) {
+
+    val updateState: StateFlow<AppUpdateUiState> = appUpdateManager.updateState
 
     private val prefs = application.getSharedPreferences("fabitodo_preferences", Context.MODE_PRIVATE)
 
@@ -338,6 +351,63 @@ class SettingsViewModel @Inject constructor(
             intervalCode = intervalToApply,
             replaceExisting = true
         )
+
+        viewModelScope.launch(Dispatchers.IO) {
+            if (enabled) {
+                val activeTasks = repository.getTasksWithActiveReminders()
+                AlarmSchedulerHelper.rescheduleAllActiveAlarms(context, activeTasks)
+            } else {
+                val allTasks = repository.getAllTasksIncludeDeletedSync()
+                AlarmSchedulerHelper.cancelAllAlarms(context, allTasks)
+            }
+        }
+    }
+
+    fun checkForUpdates(notifyIfAvailable: Boolean = false) {
+        viewModelScope.launch {
+            appUpdateManager.checkForUpdates(notifyIfAvailable = notifyIfAvailable)
+        }
+    }
+
+    fun setAutoUpdateCheckEnabled(enabled: Boolean) {
+        appUpdateManager.setAutoCheckEnabled(enabled)
+        val context = getApplication<Application>().applicationContext
+        val workManager = WorkManager.getInstance(context)
+        if (enabled) {
+            val constraints = Constraints.Builder()
+                .setRequiredNetworkType(NetworkType.CONNECTED)
+                .setRequiresBatteryNotLow(true)
+                .build()
+            val updateRequest = PeriodicWorkRequestBuilder<UpdateCheckWorker>(
+                24, TimeUnit.HOURS,
+                2, TimeUnit.HOURS
+            )
+                .setConstraints(constraints)
+                .build()
+            workManager.enqueueUniquePeriodicWork(
+                "FabiToDoUpdateCheckPeriodicWork",
+                ExistingPeriodicWorkPolicy.UPDATE,
+                updateRequest
+            )
+        } else {
+            workManager.cancelUniqueWork("FabiToDoUpdateCheckPeriodicWork")
+        }
+    }
+
+    fun openReleaseDownload(context: Context): Boolean {
+        return appUpdateManager.openReleaseDownload(context, updateState.value.latestRelease)
+    }
+
+    fun openReleasesPage(context: Context): Boolean {
+        return appUpdateManager.openReleasesPage(context)
+    }
+
+    fun shouldShowWhatsNewPrompt(): Boolean {
+        return appUpdateManager.shouldShowWhatsNewPrompt()
+    }
+
+    fun markWhatsNewSeen() {
+        appUpdateManager.markWhatsNewSeen()
     }
 
     fun setQuickAddNotificationEnabled(enabled: Boolean) {

@@ -25,13 +25,13 @@
     <string name="backup_btn_restore">Restore backup</string>
     <string name="backup_create_desc">Export your tasks and settings to a JSON file.</string>
     <string name="backup_create_title">Create Backup</string>
-    <string name="backup_export_desc">All sections selected. Creates a .fabiantodo backup file.</string>
+    <string name="backup_export_desc">All sections selected. Creates a .json or .fabitodo backup file.</string>
     <string name="backup_export_title">Export Backup</string>
-    <string name="backup_how_works_desc">Choose sections, export a .fabiantodo file (Local or Drive), and import it later. Restore only replaces the sections you select.</string>
+    <string name="backup_how_works_desc">Choose sections, export a local .json or .fabitodo file, and import it later. Restore replaces only the sections you select.</string>
     <string name="backup_how_works_title">How backup works</string>
-    <string name="backup_import_desc">Browse or pick from recent backups. Selected data will replace current data.</string>
+    <string name="backup_import_desc">Browse or pick from your saved backup files. Selected data will replace current records.</string>
     <string name="backup_import_title">Import Backup</string>
-    <string name="backup_restore_desc">Import tasks and settings from a JSON file.</string>
+    <string name="backup_restore_desc">Import tasks and settings from a local backup file. Existing records in the selected sections will be replaced.</string>
     <string name="backup_restore_header">Restore Backup</string>
     <string name="backup_restore_title">Backup &amp; Restore</string>
     <string name="backup_select_export">Select &amp; Export</string>
@@ -124,7 +124,7 @@
     <string name="settings_backup_desc">Export or import your tasks to a backup file to keep them safe or transfer between devices.</string>
     <string name="settings_backup_desc_detailed">Safeguard your tasks locally or in the cloud to recover them at any moment.</string>
     <string name="settings_backup_local_desc">Offline local backup</string>
-    <string name="settings_backup_title">Your .fabiantodo backup files</string>
+    <string name="settings_backup_title">Your local backup files</string>
     <string name="settings_backup_title_main">Backup &amp; Restore</string>
     <string name="settings_badge_desc">Show a counter badge on the app icon.</string>
     <string name="settings_badge_title">Notification badge</string>
@@ -226,7 +226,7 @@
     <string name="settings_sync_auto">Auto-Sync</string>
     <string name="settings_sync_button">Connect and Sync</string>
     <string name="settings_sync_desc">Backup and restore your tasks securely</string>
-    <string name="settings_sync_desc_detailed">Keep your tasks and .fabiantodo files in sync. Enable auto-sync for seamless backups.</string>
+    <string name="settings_sync_desc_detailed">Keep your tasks synchronized via your Google account or manage local .json and .fabitodo backup files.</string>
     <string name="settings_sync_title">Google Drive Synchronization</string>
     <string name="settings_terms_desc">Terms of service.</string>
     <string name="settings_terms_title">Terms</string>
@@ -288,4 +288,85 @@
     <string name="toast_db_optimized">Database compacted and optimized successfully!</string>
     <string name="toast_manual_sync_success">Manual synchronization successfully completed!</string>
     <string name="understood">Understood</string>
+
+    <!-- Notification Channels & Security Wipe -->
+    <string name="notification_channel_silent_name">Silent Task Reminders</string>
+    <string name="updates_notification_channel_name">Application Updates</string>
+    <string name="updates_notification_channel_desc">Alerts when a new stable release of FabiToDo is published</string>
+    <string name="updates_notification_title">FabiToDo %1$s available</string>
+    <string name="updates_notification_body">A new release is ready on GitHub Releases. Tap to review the changelog and download.</string>
+    <string name="security_wipe_confirm_btn">Erase All Data</string>
+    <string name="toast_data_wiped">All local task records and scheduled alarms have been cleared.</string>
+
+    <!-- Pixel Settings Home, Updates & Changelog -->
+    <string name="settings_section_system">System &amp; Updates</string>
+    <string name="settings_hero_local_mode">Local storage mode</string>
+    <string name="settings_hero_cloud_active">Cloud sync active</string>
+    <string name="settings_hero_version_chip">v%1$s</string>
+    <string name="settings_updates_title">Updates</string>
+    <string name="settings_updates_desc">Check GitHub Releases and manage automatic update checks</string>
+    <string name="synonyms_updates">update version release download github apk check upgrade</string>
+    <string name="settings_changelog_title">Changelog</string>
+    <string name="settings_changelog_desc">Review version history, improvements, and fixes</string>
+    <string name="synonyms_changelog">changelog whats new release notes history version changes fixes</string>
+    <string name="updates_current_version_label">Installed version</string>
+    <string name="updates_last_checked_label">Last check: %1$s</string>
+    <string name="updates_last_checked_never">Not checked yet</string>
+    <string name="updates_check_now_btn">Check for updates</string>
+    <string name="updates_checking_label">Checking GitHub Releases…</string>
+    <string name="updates_status_up_to_date">Up to date</string>
+    <string name="updates_status_up_to_date_desc">You are running the latest published version of FabiToDo.</string>
+    <string name="updates_status_available">Update available (%1$s)</string>
+    <string name="updates_status_available_desc">A newer release is published on GitHub with updated builds and release notes.</string>
+    <string name="updates_status_no_releases">No remote releases found</string>
+    <string name="updates_status_no_releases_desc">No public releases have been published yet in the GitHub repository.</string>
+    <string name="updates_status_error">Connection failed</string>
+    <string name="updates_status_error_desc">Could not contact GitHub Releases. Verify your network connection and try again.</string>
+    <string name="updates_status_idle_desc">Verify whether a newer stable release is available on GitHub.</string>
+    <string name="updates_download_btn">Download on GitHub</string>
+    <string name="updates_view_releases_btn">Open Releases Page</string>
+    <string name="updates_apk_size_format">Package size: %1$s</string>
+    <string name="updates_auto_check_title">Automatic update checks</string>
+    <string name="updates_auto_check_desc">Check periodically in the background when connected to a network</string>
+    <string name="updates_release_notes_title">Release Notes</string>
+    <string name="updates_no_browser_error">No web browser was found to open the release page.</string>
+    <string name="updates_badge_available">New: %1$s</string>
+    <string name="updates_badge_up_to_date">Current</string>
+    <string name="changelog_screen_title">Changelog</string>
+    <string name="changelog_screen_subtitle">Detailed record of features, refinements, and resolved issues across releases.</string>
+    <string name="changelog_current_badge">Installed</string>
+    <string name="changelog_filter_all">All</string>
+    <string name="changelog_category_new">New</string>
+    <string name="changelog_category_improved">Improved</string>
+    <string name="changelog_category_fixed">Fixed</string>
+    <string name="changelog_remote_section_title">Published GitHub Releases</string>
+    <string name="changelog_remote_section_subtitle">Notes retrieved directly from the official repository</string>
+    <string name="changelog_open_github_release">View on GitHub</string>
+    <string name="changelog_whats_new_title">Updated to FabiToDo %1$s</string>
+    <string name="changelog_whats_new_action">View changelog</string>
+
+    <!-- Structured Changelog Entries -->
+    <string name="changelog_v200_title">Pixel Architecture, Updates &amp; Reliability</string>
+    <string name="changelog_v200_new_1">Added an in-app update center connected to GitHub Releases with periodic background checks and direct browser download.</string>
+    <string name="changelog_v200_new_2">Introduced an integrated Changelog screen detailing local version milestones and remote release notes.</string>
+    <string name="changelog_v200_new_3">Redesigned Settings with a Pixel Material 3 Expressive grouped layout, unified account and version header, and live synonym search.</string>
+    <string name="changelog_v200_imp_1">Unified notification channels and upgraded reminder, snooze, and quick-add notification formatting.</string>
+    <string name="changelog_v200_imp_2">Refined background workers to run reliably without requiring the device to be charging, and standardized interface copy.</string>
+    <string name="changelog_v200_fix_1">Fixed reminder scheduling so custom advance offsets and snoozed alarms persist accurately and respect the global mute switch.</string>
+    <string name="changelog_v200_fix_2">Fixed the Security Data Wipe action so it erases all local tasks and cancels active alarms instead of only emptying the trash.</string>
+    <string name="changelog_v200_fix_3">Fixed repeating task completion from the home screen widget and corrected back navigation inside Settings submenus.</string>
+
+    <string name="changelog_v141_title">Encryption, Sync Stability &amp; Widget Polish</string>
+    <string name="changelog_v141_new_1">Added optional passphrase encryption for local backup exports and secure API key storage.</string>
+    <string name="changelog_v141_imp_1">Improved Firestore synchronization debouncing and multi-device conflict resolution.</string>
+    <string name="changelog_v141_fix_1">Resolved edge cases when restoring deleted tasks and updating widget state after bulk changes.</string>
+
+    <string name="changelog_v140_title">Eisenhower Matrix &amp; Productivity Insights</string>
+    <string name="changelog_v140_new_1">Introduced the Eisenhower Priority Matrix and productivity statistics overview.</string>
+    <string name="changelog_v140_imp_1">Added adaptive dual-pane calendar layout for tablets and large screens.</string>
+    <string name="changelog_v140_fix_1">Fixed manual task reordering across category changes.</string>
+
+    <string name="changelog_v139_title">AI Subtask Breakdown &amp; Quick Add</string>
+    <string name="changelog_v139_imp_1">Enhanced Gemini task breakdown prompts with structured priorities and categories.</string>
+    <string name="changelog_v139_fix_1">Improved shared text intent handling when the application is already open.</string>
 </resources>

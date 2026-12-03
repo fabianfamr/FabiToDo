@@ -1,13 +1,10 @@
 package com.fabian.todolist.receiver
 
-import android.app.AlarmManager
-import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
-import android.os.Build
 import android.util.Log
 import androidx.core.app.NotificationCompat
 import com.fabian.todolist.MainActivity
@@ -17,6 +14,7 @@ import com.fabian.todolist.data.Task
 import com.fabian.todolist.data.TaskPriority
 import com.fabian.todolist.di.AppSingletonEntryPoint
 import com.fabian.todolist.util.AlarmSchedulerHelper
+import com.fabian.todolist.util.NotificationChannelManager
 import dagger.hilt.android.EntryPointAccessors
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -44,6 +42,7 @@ class ReminderReceiver : BroadcastReceiver() {
             action == "android.intent.action.QUICKBOOT_POWERON" ||
             action == "android.app.action.SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED"
         ) {
+            NotificationChannelManager.ensureAllChannels(context)
             if (!notificationsEnabled) return
             val pendingResult = goAsync()
             CoroutineScope(Dispatchers.IO).launch {
@@ -53,9 +52,7 @@ class ReminderReceiver : BroadcastReceiver() {
                         AppSingletonEntryPoint::class.java
                     ).taskRepository()
                     val tasks = repository.getTasksWithActiveReminders()
-                    for (task in tasks) {
-                        AlarmSchedulerHelper.scheduleTaskAlarms(context, task)
-                    }
+                    AlarmSchedulerHelper.rescheduleAllActiveAlarms(context, tasks)
                 } catch (e: Exception) {
                     Log.e("ReminderReceiver", "Error rescheduling reminders on background event", e)
                 } finally {
@@ -106,53 +103,14 @@ class ReminderReceiver : BroadcastReceiver() {
                         val snoozeMinutes = prefs.getInt("snooze_duration_minutes", 10)
                         val snoozeTime = System.currentTimeMillis() + (snoozeMinutes * 60 * 1000L)
 
-                        repository.update(task.copy(reminderTime = snoozeTime))
+                        val updatedTask = task.copy(reminderTime = snoozeTime)
+                        repository.update(updatedTask)
                         val notificationManager =
                             context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
                         notificationManager.cancel(taskId)
 
-                        val alarmManager = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
-                        val reminderIntent = Intent(context, ReminderReceiver::class.java).apply {
-                            setAction(ACTION_TASK_REMINDER)
-                            putExtra(EXTRA_TASK_ID, task.id)
-                        }
-                        val pendingIntent = PendingIntent.getBroadcast(
-                            context,
-                            AlarmSchedulerHelper.getSnoozeRequestCode(task.id),
-                            reminderIntent,
-                            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
-                        )
-
-                        try {
-                            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-                                if (alarmManager.canScheduleExactAlarms()) {
-                                    alarmManager.setExactAndAllowWhileIdle(
-                                        AlarmManager.RTC_WAKEUP,
-                                        snoozeTime,
-                                        pendingIntent
-                                    )
-                                } else {
-                                    alarmManager.setAndAllowWhileIdle(
-                                        AlarmManager.RTC_WAKEUP,
-                                        snoozeTime,
-                                        pendingIntent
-                                    )
-                                }
-                            } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-                                alarmManager.setExactAndAllowWhileIdle(
-                                    AlarmManager.RTC_WAKEUP,
-                                    snoozeTime,
-                                    pendingIntent
-                                )
-                            } else {
-                                alarmManager.setExact(
-                                    AlarmManager.RTC_WAKEUP,
-                                    snoozeTime,
-                                    pendingIntent
-                                )
-                            }
-                        } catch (e: SecurityException) {
-                            Log.e("ReminderReceiver", "Cannot schedule exact alarm for snooze", e)
+                        if (notificationsEnabled) {
+                            AlarmSchedulerHelper.scheduleExactReminder(context, task.id, snoozeTime)
                         }
                     } else {
                         if (!notificationsEnabled) {
@@ -162,7 +120,15 @@ class ReminderReceiver : BroadcastReceiver() {
                         if (!task.isCompleted && !task.isDeleted) {
                             val vibrateEnabled = prefs.getBoolean("notifications_vibrate", true)
                             val soundEnabled = prefs.getBoolean("notifications_sound", true)
-                            showNotification(context, task.id, task.title, task.description, task.priority, vibrateEnabled, soundEnabled)
+                            showNotification(
+                                context = context,
+                                taskId = task.id,
+                                title = task.title,
+                                description = task.description,
+                                priority = task.priority,
+                                vibrateEnabled = vibrateEnabled,
+                                soundEnabled = soundEnabled
+                            )
                         }
                     }
                 }
@@ -183,9 +149,7 @@ class ReminderReceiver : BroadcastReceiver() {
         vibrateEnabled: Boolean,
         soundEnabled: Boolean
     ) {
-        val notificationManager =
-            context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
-        val channelId = ensureReminderChannel(context, soundEnabled)
+        val channelId = NotificationChannelManager.getReminderChannelId(context, soundEnabled)
 
         val intent = Intent(context, MainActivity::class.java).apply {
             flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP
@@ -229,15 +193,19 @@ class ReminderReceiver : BroadcastReceiver() {
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
 
+        val bodyText = description.ifEmpty { context.getString(R.string.notification_default_desc) }
         val notificationBuilder = NotificationCompat.Builder(context, channelId)
             .setSmallIcon(R.drawable.ic_notification_checkmark)
             .setContentTitle("$priorityTag$title")
-            .setContentText(description.ifEmpty { context.getString(R.string.notification_default_desc) })
+            .setContentText(bodyText)
+            .setStyle(NotificationCompat.BigTextStyle().bigText(bodyText))
             .setPriority(NotificationCompat.PRIORITY_HIGH)
+            .setCategory(NotificationCompat.CATEGORY_REMINDER)
+            .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
             .setAutoCancel(true)
             .setContentIntent(pendingIntent)
-            .addAction(android.R.drawable.ic_menu_edit, context.getString(R.string.snooze), snoozePendingIntent)
-            .addAction(android.R.drawable.ic_menu_save, context.getString(R.string.finish), completePendingIntent)
+            .addAction(R.drawable.ic_svg_clock, context.getString(R.string.snooze), snoozePendingIntent)
+            .addAction(R.drawable.ic_svg_check, context.getString(R.string.finish), completePendingIntent)
 
         if (!soundEnabled) {
             notificationBuilder.setSilent(true)
@@ -248,7 +216,7 @@ class ReminderReceiver : BroadcastReceiver() {
             notificationBuilder.setVibrate(null)
         }
 
-        notificationManager.notify(taskId, notificationBuilder.build())
+        NotificationChannelManager.notifySafely(context, taskId, notificationBuilder.build())
     }
 
     private fun cancelReminder(context: Context, task: Task) {
@@ -260,31 +228,9 @@ class ReminderReceiver : BroadcastReceiver() {
         const val ACTION_TASK_REMINDER = "com.fabian.todolist.ACTION_TASK_REMINDER"
         const val ACTION_COMPLETE_TASK = "com.fabian.todolist.ACTION_COMPLETE_TASK"
         const val ACTION_SNOOZE_TASK = "com.fabian.todolist.ACTION_SNOOZE_TASK"
-        private const val CHANNEL_SOUND = "fabitodo_reminders_sound"
-        private const val CHANNEL_SILENT = "fabitodo_reminders_silent"
 
         fun ensureReminderChannel(context: Context, soundEnabled: Boolean): String {
-            val channelId = if (soundEnabled) CHANNEL_SOUND else CHANNEL_SILENT
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-                val notificationManager =
-                    context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
-                if (notificationManager.getNotificationChannel(channelId) == null) {
-                    val channel = NotificationChannel(
-                        channelId,
-                        context.getString(R.string.notification_channel_name),
-                        NotificationManager.IMPORTANCE_HIGH
-                    ).apply {
-                        description = context.getString(R.string.notification_channel_desc)
-                        enableVibration(true)
-                        vibrationPattern = longArrayOf(0, 500, 250, 500)
-                        if (!soundEnabled) {
-                            setSound(null, null)
-                        }
-                    }
-                    notificationManager.createNotificationChannel(channel)
-                }
-            }
-            return channelId
+            return NotificationChannelManager.getReminderChannelId(context, soundEnabled)
         }
     }
 }

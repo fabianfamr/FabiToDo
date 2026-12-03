@@ -48,4 +48,10 @@ object DatabaseModule {
             com.google.firebase.firestore.FirebaseFirestore.getInstance()
         }
     }
+
+    @Provides
+    @Singleton
+    fun provideAppUpdateManager(@ApplicationContext context: Context): com.fabian.todolist.data.update.AppUpdateManager {
+        return com.fabian.todolist.data.update.AppUpdateManager(context)
+    }
 }

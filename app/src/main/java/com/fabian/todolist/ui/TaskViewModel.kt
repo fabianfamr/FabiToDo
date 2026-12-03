@@ -90,8 +90,20 @@ class TaskViewModel @Inject constructor(
     private val _shouldShowAddDialog = MutableStateFlow(false)
     val shouldShowAddDialog: StateFlow<Boolean> = _shouldShowAddDialog.asStateFlow()
 
+    private val _requestedSettingsDestination = MutableStateFlow<String?>(null)
+    val requestedSettingsDestination: StateFlow<String?> = _requestedSettingsDestination.asStateFlow()
+
     fun setShouldShowSettings(show: Boolean) {
         _shouldShowSettings.value = show
+    }
+
+    fun requestOpenSettings(destination: String) {
+        _requestedSettingsDestination.value = destination
+        _shouldShowSettings.value = true
+    }
+
+    fun consumeRequestedSettingsDestination() {
+        _requestedSettingsDestination.value = null
     }
 
     fun setShouldShowAddDialog(show: Boolean) {
@@ -318,7 +330,7 @@ class TaskViewModel @Inject constructor(
         val workRequest = androidx.work.OneTimeWorkRequestBuilder<com.fabian.todolist.worker.TrashCleanupWorker>()
             .setConstraints(
                 androidx.work.Constraints.Builder()
-                    .setRequiresCharging(true)
+                    .setRequiresBatteryNotLow(true)
                     .build()
             )
             .setInputData(
@@ -539,6 +551,15 @@ class TaskViewModel @Inject constructor(
             val trashedTasks = repository.getAllTrashedTasksSync()
             trashedTasks.forEach { cancelReminder(it) }
             repository.emptyTrash()
+        }
+    }
+
+    fun wipeAllLocalData(onComplete: () -> Unit = {}) {
+        viewModelScope.launch(kotlinx.coroutines.Dispatchers.IO) {
+            repository.wipeAllLocalData()
+            kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Main) {
+                onComplete()
+            }
         }
     }
 

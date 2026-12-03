@@ -38,6 +38,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -52,8 +53,7 @@ import com.fabian.todolist.ui.TaskViewModel
 import com.fabian.todolist.ui.SettingsViewModel
 
     private fun triggerTestNotification(context: Context, soundEnabled: Boolean, vibrateEnabled: Boolean) {
-        val notificationManager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
-        val channelId = com.fabian.todolist.receiver.ReminderReceiver.ensureReminderChannel(context, soundEnabled)
+        val channelId = com.fabian.todolist.util.NotificationChannelManager.getReminderChannelId(context, soundEnabled)
 
         val intent = Intent(context, MainActivity::class.java).apply {
             flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP
@@ -84,7 +84,7 @@ import com.fabian.todolist.ui.SettingsViewModel
             notificationBuilder.setVibrate(null)
         }
 
-        notificationManager.notify(-99, notificationBuilder.build())
+        com.fabian.todolist.util.NotificationChannelManager.notifySafely(context, -99, notificationBuilder.build())
     }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -270,7 +270,10 @@ fun NotificationsSettingsDialog(
                                         }
                                     },
                                     shape = RoundedCornerShape(14.dp),
-                                    modifier = Modifier.fillMaxWidth(),
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .heightIn(min = 48.dp)
+                                        .testTag("test_notification_button"),
                                     colors = ButtonDefaults.buttonColors(
                                         containerColor = MaterialTheme.colorScheme.primary
                                     )

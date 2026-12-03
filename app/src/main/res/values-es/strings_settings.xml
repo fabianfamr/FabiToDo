@@ -25,13 +25,13 @@
     <string name="backup_btn_restore">Restaurar copia</string>
     <string name="backup_create_desc">Tus tareas se guardarán de forma segura en un archivo local.</string>
     <string name="backup_create_title">Crear copia de seguridad</string>
-    <string name="backup_export_desc">Todas las secciones seleccionadas. Crea un archivo de respaldo .fabiantodo.</string>
+    <string name="backup_export_desc">Todas las secciones seleccionadas. Genera un archivo de respaldo en formato .json o .fabitodo.</string>
     <string name="backup_export_title">Exportar Copia de Seguridad</string>
-    <string name="backup_how_works_desc">Elige las secciones, exporta un archivo .fabiantodo (Local o Drive) e impórtalo más tarde. Restaurar solo reemplaza las secciones que elijas.</string>
+    <string name="backup_how_works_desc">Elige las secciones, exporta un archivo local .json o .fabitodo e impórtalo cuando lo necesites. La restauración reemplaza únicamente los datos incluidos.</string>
     <string name="backup_how_works_title">Cómo funcionan las copias de seguridad</string>
-    <string name="backup_import_desc">Explora o selecciona copias de seguridad recientes. Los datos seleccionados reemplazarán los actuales.</string>
+    <string name="backup_import_desc">Explora o selecciona tus archivos de respaldo guardados. Los datos seleccionados reemplazarán los registros actuales.</string>
     <string name="backup_import_title">Importar Copia de Seguridad</string>
-    <string name="backup_restore_desc">Recupera tus tareas a partir de un archivo guardado. (Ojo: esto borrará las que tienes ahora).</string>
+    <string name="backup_restore_desc">Importa tus tareas y ajustes desde un archivo de respaldo local. Esta operación reemplazará los registros actuales en las secciones incluidas.</string>
     <string name="backup_restore_header">Restaurar Copia de Seguridad</string>
     <string name="backup_restore_title">Restaurar tareas</string>
     <string name="backup_select_export">Seleccionar y Exportar</string>
@@ -206,7 +206,7 @@
     <string name="settings_sync_auto">Sincronización Automática</string>
     <string name="settings_sync_button">Conectar y Sincronizar</string>
     <string name="settings_sync_desc">Guarda y sincroniza tus tareas de forma segura usando tu cuenta de Google.</string>
-    <string name="settings_sync_desc_detailed">Mantén tus tareas y archivos .fabiantodo sincronizados. Activa la sincronización automática.</string>
+    <string name="settings_sync_desc_detailed">Mantén tus tareas sincronizadas mediante tu cuenta de Google o gestiona archivos locales .json y .fabitodo.</string>
     <string name="settings_sync_title">Sincronización en la nube</string>
     <string name="settings_terms_desc">Condiciones y reglas de uso.</string>
     <string name="settings_terms_title">Términos de Servicio</string>
@@ -288,4 +288,85 @@
     <string name="lang_tr">Turco</string>
     <string name="lang_tr_sub">Turco (Turquía)</string>
     <string name="lang_zh_sub">Chino (Simplificado, China)</string>
+
+    <!-- Canales de Notificación y Borrado Seguro -->
+    <string name="notification_channel_silent_name">Recordatorios silenciosos</string>
+    <string name="updates_notification_channel_name">Actualizaciones de la aplicación</string>
+    <string name="updates_notification_channel_desc">Avisos cuando se publica una nueva versión estable de FabiToDo</string>
+    <string name="updates_notification_title">FabiToDo %1$s disponible</string>
+    <string name="updates_notification_body">Hay una nueva versión disponible en GitHub Releases. Pulsa para revisar los cambios y descargarla.</string>
+    <string name="security_wipe_confirm_btn">Borrar todos los datos</string>
+    <string name="toast_data_wiped">Se han eliminado todas las tareas locales y las alarmas programadas.</string>
+
+    <!-- Ajustes Estilo Pixel, Actualizaciones y Changelog -->
+    <string name="settings_section_system">Sistema y Actualizaciones</string>
+    <string name="settings_hero_local_mode">Almacenamiento local</string>
+    <string name="settings_hero_cloud_active">Sincronización en la nube activa</string>
+    <string name="settings_hero_version_chip">v%1$s</string>
+    <string name="settings_updates_title">Actualizaciones</string>
+    <string name="settings_updates_desc">Consultar GitHub Releases y configurar comprobaciones automáticas</string>
+    <string name="synonyms_updates">actualizar actualizacion version lanzamiento descargar github apk comprobar</string>
+    <string name="settings_changelog_title">Registro de cambios</string>
+    <string name="settings_changelog_desc">Consultar el historial de versiones, mejoras y correcciones</string>
+    <string name="synonyms_changelog">changelog novedades historial cambios versiones mejoras correcciones</string>
+    <string name="updates_current_version_label">Versión instalada</string>
+    <string name="updates_last_checked_label">Última comprobación: %1$s</string>
+    <string name="updates_last_checked_never">Sin comprobaciones previas</string>
+    <string name="updates_check_now_btn">Buscar actualizaciones</string>
+    <string name="updates_checking_label">Consultando GitHub Releases…</string>
+    <string name="updates_status_up_to_date">Aplicación actualizada</string>
+    <string name="updates_status_up_to_date_desc">Dispones de la versión estable más reciente de FabiToDo.</string>
+    <string name="updates_status_available">Actualización disponible (%1$s)</string>
+    <string name="updates_status_available_desc">Se ha publicado una nueva versión en GitHub con mejoras y notas de lanzamiento.</string>
+    <string name="updates_status_no_releases">Sin lanzamientos publicados</string>
+    <string name="updates_status_no_releases_desc">Todavía no hay versiones públicas registradas en el repositorio oficial de GitHub.</string>
+    <string name="updates_status_error">Error de conexión</string>
+    <string name="updates_status_error_desc">No fue posible consultar GitHub Releases. Verifica tu conexión a internet e inténtalo nuevamente.</string>
+    <string name="updates_status_idle_desc">Verifica si existe una versión estable más reciente publicada en GitHub.</string>
+    <string name="updates_download_btn">Descargar en GitHub</string>
+    <string name="updates_view_releases_btn">Abrir página de lanzamientos</string>
+    <string name="updates_apk_size_format">Tamaño del paquete: %1$s</string>
+    <string name="updates_auto_check_title">Comprobación automática</string>
+    <string name="updates_auto_check_desc">Buscar nuevas versiones periódicamente en segundo plano al tener conexión</string>
+    <string name="updates_release_notes_title">Notas de la versión</string>
+    <string name="updates_no_browser_error">No se encontró un navegador web para abrir la página de descarga.</string>
+    <string name="updates_badge_available">Nueva: %1$s</string>
+    <string name="updates_badge_up_to_date">Actualizada</string>
+    <string name="changelog_screen_title">Registro de cambios</string>
+    <string name="changelog_screen_subtitle">Historial detallado de funciones, mejoras técnicas y correcciones por versión.</string>
+    <string name="changelog_current_badge">Instalada</string>
+    <string name="changelog_filter_all">Todo</string>
+    <string name="changelog_category_new">Novedad</string>
+    <string name="changelog_category_improved">Mejora</string>
+    <string name="changelog_category_fixed">Corrección</string>
+    <string name="changelog_remote_section_title">Lanzamientos en GitHub</string>
+    <string name="changelog_remote_section_subtitle">Notas obtenidas directamente del repositorio oficial</string>
+    <string name="changelog_open_github_release">Ver en GitHub</string>
+    <string name="changelog_whats_new_title">Actualizado a FabiToDo %1$s</string>
+    <string name="changelog_whats_new_action">Ver cambios</string>
+
+    <!-- Entradas Estructuradas del Changelog -->
+    <string name="changelog_v200_title">Arquitectura Pixel, Actualizaciones y Fiabilidad</string>
+    <string name="changelog_v200_new_1">Sistema de actualizaciones integrado conectado con GitHub Releases, comprobación automática periódica y apertura segura en navegador.</string>
+    <string name="changelog_v200_new_2">Nueva pantalla de Registro de cambios con historial estructurado de versiones y consulta de lanzamientos remotos.</string>
+    <string name="changelog_v200_new_3">Rediseño completo del menú de Ajustes con tarjetas segmentadas estilo Pixel Material 3 Expressive, cabecera unificada y buscador con sinónimos.</string>
+    <string name="changelog_v200_imp_1">Gestión centralizada de canales de notificación y formato mejorado para recordatorios, posposiciones y añadido rápido.</string>
+    <string name="changelog_v200_imp_2">Optimización de tareas en segundo plano para ejecutarse con batería estable sin exigir carga eléctrica, y unificación de textos serios en la interfaz.</string>
+    <string name="changelog_v200_fix_1">Corrección en la programación de recordatorios para respetar la anticipación personalizada, mantener alarmas pospuestas y obedecer el interruptor global de alertas.</string>
+    <string name="changelog_v200_fix_2">Corrección del borrado seguro de datos para eliminar todas las tareas locales y cancelar sus alarmas en lugar de vaciar únicamente la papelera.</string>
+    <string name="changelog_v200_fix_3">Corrección al completar tareas repetitivas desde el widget de inicio y mejora en la navegación hacia atrás dentro de los submenús de Ajustes.</string>
+
+    <string name="changelog_v141_title">Cifrado, Estabilidad de Sincronización y Widget</string>
+    <string name="changelog_v141_new_1">Soporte de cifrado opcional con contraseña para copias de seguridad locales y resguardo seguro de claves API.</string>
+    <string name="changelog_v141_imp_1">Mejoras en el agrupamiento de envíos a Firestore y resolución de conflictos entre dispositivos.</string>
+    <string name="changelog_v141_fix_1">Corrección al restaurar tareas desde la papelera y al refrescar el widget tras cambios masivos.</string>
+
+    <string name="changelog_v140_title">Matriz de Eisenhower y Estadísticas</string>
+    <string name="changelog_v140_new_1">Incorporación de la Matriz de Prioridades de Eisenhower y panel de estadísticas de productividad.</string>
+    <string name="changelog_v140_imp_1">Vista adaptativa de doble panel con calendario integrado en tabletas y pantallas amplias.</string>
+    <string name="changelog_v140_fix_1">Corrección en la reordenación manual de tareas al modificar el orden de categorías.</string>
+
+    <string name="changelog_v139_title">Subtareas con IA y Añadido Rápido</string>
+    <string name="changelog_v139_imp_1">Optimización de las instrucciones para desglose inteligente de tareas con prioridades y categorías sugeridas.</string>
+    <string name="changelog_v139_fix_1">Mejora en la recepción de texto compartido cuando la aplicación ya se encuentra abierta.</string>
 </resources>

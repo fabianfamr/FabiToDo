@@ -100,6 +100,8 @@ private fun appFeaturesList(): List<AppContributor> = listOf(
 @Composable
 fun AboutScreen(
     onBackClick: () -> Unit,
+    onUpdatesClick: (() -> Unit)? = null,
+    onChangelogClick: (() -> Unit)? = null,
     modifier: Modifier = Modifier
 ) {
     val context = LocalContext.current
@@ -135,6 +137,40 @@ fun AboutScreen(
                     versionName = versionName,
                     modifier = Modifier.fillMaxWidth()
                 )
+            }
+
+            if (onUpdatesClick != null || onChangelogClick != null) {
+                item(key = "about_updates_changelog") {
+                    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                        if (onUpdatesClick != null) {
+                            ContributorCard(
+                                contributor = AppContributor(
+                                    id = "updates_shortcut",
+                                    displayName = stringResource(R.string.settings_updates_title),
+                                    role = stringResource(R.string.updates_current_version_label),
+                                    detail = stringResource(R.string.settings_updates_desc),
+                                    badge = "v$versionName",
+                                    iconVector = Icons.Rounded.SystemUpdate
+                                ),
+                                onCardClick = onUpdatesClick,
+                                modifier = Modifier.fillMaxWidth()
+                            )
+                        }
+                        if (onChangelogClick != null) {
+                            ContributorCard(
+                                contributor = AppContributor(
+                                    id = "changelog_shortcut",
+                                    displayName = stringResource(R.string.settings_changelog_title),
+                                    role = stringResource(R.string.changelog_screen_title),
+                                    detail = stringResource(R.string.settings_changelog_desc),
+                                    iconVector = Icons.Rounded.History
+                                ),
+                                onCardClick = onChangelogClick,
+                                modifier = Modifier.fillMaxWidth()
+                            )
+                        }
+                    }
+                }
             }
 
             // Owner & Lead Developer Header & Card

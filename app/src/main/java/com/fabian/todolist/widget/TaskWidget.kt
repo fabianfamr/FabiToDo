@@ -6,15 +6,25 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.glance.ColorFilter
 import androidx.glance.GlanceId
 import androidx.glance.GlanceModifier
+import androidx.glance.Image
+import androidx.glance.ImageProvider
 import androidx.glance.LocalContext
-import androidx.glance.appwidget.action.actionStartActivity
+import androidx.glance.action.ActionParameters
+import androidx.glance.action.actionParametersOf
 import androidx.glance.action.clickable
 import androidx.glance.appwidget.GlanceAppWidget
+import androidx.glance.appwidget.action.ActionCallback
+import androidx.glance.appwidget.action.actionRunCallback
+import androidx.glance.appwidget.action.actionStartActivity
 import androidx.glance.appwidget.appWidgetBackground
 import androidx.glance.appwidget.cornerRadius
+import androidx.glance.appwidget.lazy.LazyColumn
+import androidx.glance.appwidget.lazy.items
 import androidx.glance.appwidget.provideContent
+import androidx.glance.appwidget.updateAll
 import androidx.glance.background
 import androidx.glance.color.ColorProvider
 import androidx.glance.layout.Alignment
@@ -24,35 +34,25 @@ import androidx.glance.layout.Row
 import androidx.glance.layout.Spacer
 import androidx.glance.layout.fillMaxSize
 import androidx.glance.layout.fillMaxWidth
-import androidx.glance.layout.height
 import androidx.glance.layout.padding
 import androidx.glance.layout.size
 import androidx.glance.layout.width
 import androidx.glance.text.FontWeight
 import androidx.glance.text.Text
 import androidx.glance.text.TextStyle
-import androidx.glance.appwidget.lazy.LazyColumn
-import androidx.glance.appwidget.lazy.items
+import com.fabian.todolist.MainActivity
+import com.fabian.todolist.R
+import com.fabian.todolist.data.RepeatType
+import com.fabian.todolist.data.SystemCategory
+import com.fabian.todolist.data.Task
+import com.fabian.todolist.data.TaskPriority
+import com.fabian.todolist.data.TaskRepository
+import com.fabian.todolist.util.AlarmSchedulerHelper
+import com.fabian.todolist.util.DateTimeUtils
 import dagger.hilt.EntryPoint
 import dagger.hilt.InstallIn
 import dagger.hilt.android.EntryPointAccessors
 import dagger.hilt.components.SingletonComponent
-
-import com.fabian.todolist.MainActivity
-import com.fabian.todolist.data.SystemCategory
-import com.fabian.todolist.data.Task
-import com.fabian.todolist.data.TaskRepository
-import com.fabian.todolist.data.TaskPriority
-
-import androidx.glance.appwidget.action.ActionCallback
-import androidx.glance.action.ActionParameters
-import androidx.glance.action.actionParametersOf
-import androidx.glance.appwidget.action.actionRunCallback
-import androidx.glance.appwidget.updateAll
-import androidx.glance.Image
-import androidx.glance.ImageProvider
-import androidx.glance.ColorFilter
-import com.fabian.todolist.R
 
 @EntryPoint
 @InstallIn(SingletonComponent::class)
@@ -69,8 +69,7 @@ class CompleteTaskAction : ActionCallback {
         parameters: ActionParameters
     ) {
         val taskId = parameters[taskIdKey] ?: return
-        
-        // Haptic feedback
+
         val vibrator = context.getSystemService(android.os.Vibrator::class.java)
         if (vibrator?.hasVibrator() == true) {
             if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.Q) {
@@ -80,10 +79,28 @@ class CompleteTaskAction : ActionCallback {
                 vibrator.vibrate(50)
             }
         }
-        
+
         val entryPoint = EntryPointAccessors.fromApplication(context, WidgetEntryPoint::class.java)
         val repo = entryPoint.taskRepository()
-        val task = repo.getAllTasksSync().find { it.id == taskId } ?: return
+        val task = repo.getTaskById(taskId) ?: repo.getAllTasksSync().find { it.id == taskId } ?: return
+
+        AlarmSchedulerHelper.cancelTaskAlarms(context, task)
+
+        if (task.isRepeat && task.repeatType != RepeatType.NONE) {
+            val nextSchedule = AlarmSchedulerHelper.computeNextRepeatSchedule(task)
+            if (nextSchedule != null) {
+                val nextTask = task.copy(
+                    dueDate = nextSchedule.first,
+                    reminderTime = nextSchedule.second,
+                    isCompleted = false
+                )
+                repo.update(nextTask)
+                AlarmSchedulerHelper.scheduleTaskAlarms(context, nextTask)
+                TaskWidget().updateAll(context)
+                return
+            }
+        }
+
         repo.update(task.copy(isCompleted = true))
         TaskWidget().updateAll(context)
     }
@@ -101,7 +118,7 @@ class TaskWidget : GlanceAppWidget() {
             TaskPriority.MEDIUM to 2,
             TaskPriority.LOW to 1
         )
-        val pendingTasks = allTasks.filter { !it.isCompleted && it.category != SystemCategory.TRASH }
+        val pendingTasks = allTasks.filter { !it.isCompleted && !it.isDeleted && it.category != SystemCategory.TRASH }
             .sortedWith(
                 compareByDescending<Task> { priorityWeight[it.priority] ?: 0 }
                     .thenBy { it.dueDate ?: Long.MAX_VALUE }
@@ -138,7 +155,6 @@ class TaskWidget : GlanceAppWidget() {
                 .padding(16.dp)
         ) {
             Column(modifier = GlanceModifier.fillMaxSize()) {
-                // Header
                 Row(
                     modifier = GlanceModifier.fillMaxWidth().padding(bottom = 12.dp),
                     verticalAlignment = Alignment.CenterVertically
@@ -153,7 +169,6 @@ class TaskWidget : GlanceAppWidget() {
                         modifier = GlanceModifier.defaultWeight().clickable(actionStartActivity(mainIntent))
                     )
 
-                    // Compact "Add" Button
                     Box(
                         modifier = GlanceModifier
                             .background(primaryProvider)
@@ -185,9 +200,13 @@ class TaskWidget : GlanceAppWidget() {
                     }
                 } else {
                     LazyColumn(
-                        modifier = GlanceModifier.fillMaxSize().clickable(actionStartActivity(mainIntent))
+                        modifier = GlanceModifier.fillMaxSize()
                     ) {
-                        items(tasks.take(10)) { task ->
+                        items(tasks.take(10), itemId = { it.id.toLong() }) { task ->
+                            val rowIntent = Intent(context, MainActivity::class.java).apply {
+                                flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP
+                                putExtra("NOTIFICATION_TASK_ID", task.id)
+                            }
                             Box(
                                 modifier = GlanceModifier
                                     .fillMaxWidth()
@@ -209,8 +228,12 @@ class TaskWidget : GlanceAppWidget() {
                                             .clickable(actionRunCallback<CompleteTaskAction>(actionParametersOf(taskIdKey to task.id)))
                                     )
                                     Spacer(modifier = GlanceModifier.width(12.dp))
-                                    
-                                    Column(modifier = GlanceModifier.defaultWeight()) {
+
+                                    Column(
+                                        modifier = GlanceModifier
+                                            .defaultWeight()
+                                            .clickable(actionStartActivity(rowIntent))
+                                    ) {
                                         Text(
                                             text = task.title,
                                             style = TextStyle(
@@ -222,7 +245,7 @@ class TaskWidget : GlanceAppWidget() {
                                         )
                                         if (task.dueDate != null) {
                                             Text(
-                                                text = com.fabian.todolist.util.DateTimeUtils.formatDateSimpleSlashShort(task.dueDate),
+                                                text = DateTimeUtils.formatDateSimpleSlashShort(task.dueDate),
                                                 style = TextStyle(
                                                     color = textSecondaryProvider,
                                                     fontSize = 12.sp

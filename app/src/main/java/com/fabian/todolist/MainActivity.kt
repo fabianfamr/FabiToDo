@@ -308,6 +308,18 @@ class MainActivity : AppCompatActivity() {
       return
     }
 
+    if (intent.action == ACTION_OPEN_UPDATES) {
+      viewModel?.requestOpenSettings(com.fabian.todolist.ui.SettingsDestinations.UPDATES)
+      intent.action = null
+      return
+    }
+
+    if (intent.action == ACTION_OPEN_CHANGELOG) {
+      viewModel?.requestOpenSettings(com.fabian.todolist.ui.SettingsDestinations.CHANGELOG)
+      intent.action = null
+      return
+    }
+
     // Tapping a reminder notification opens MainActivity with NOTIFICATION_TASK_ID extra.
     // Surface the requested task id to the ViewModel so the UI can scroll to it / open edit.
     val notificationTaskId = intent.getIntExtra("NOTIFICATION_TASK_ID", -1)
@@ -315,5 +327,10 @@ class MainActivity : AppCompatActivity() {
       viewModel?.setPendingTaskIdFromNotification(notificationTaskId)
       intent.removeExtra("NOTIFICATION_TASK_ID")
     }
+  }
+
+  companion object {
+    const val ACTION_OPEN_UPDATES = "com.fabian.todolist.ACTION_OPEN_UPDATES"
+    const val ACTION_OPEN_CHANGELOG = "com.fabian.todolist.ACTION_OPEN_CHANGELOG"
   }
 }

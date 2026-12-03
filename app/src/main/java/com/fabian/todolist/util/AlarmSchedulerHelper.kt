@@ -10,6 +10,7 @@ import com.fabian.todolist.data.RepeatType
 import com.fabian.todolist.data.Task
 import com.fabian.todolist.receiver.ReminderReceiver
 import java.util.Calendar
+import kotlin.math.abs
 
 object AlarmSchedulerHelper {
 
@@ -28,71 +29,129 @@ object AlarmSchedulerHelper {
     fun getSnoozeRequestCode(taskId: Int): Int = (taskId shl 4) or SNOOZE_CODE_MASK
 
     fun scheduleTaskAlarms(context: Context, task: Task) {
-        if (task.reminderTime == null || task.dueDate == null || task.dueTime == null || task.isCompleted || task.isDeleted) {
+        if (task.id <= 0 || task.reminderTime == null || task.isCompleted || task.isDeleted) {
             return
         }
+
+        val prefs = context.getSharedPreferences("fabitodo_preferences", Context.MODE_PRIVATE)
+        if (!prefs.getBoolean("global_notifications_enabled", true)) {
+            return
+        }
+
+        // Clear any outdated alarms for this task before scheduling updated triggers.
+        cancelTaskAlarms(context, task)
 
         val now = System.currentTimeMillis()
         val alarmManager = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
 
-        val exactDueTime = try {
-            val cal = Calendar.getInstance().apply { timeInMillis = task.dueDate }
-            val parts = task.dueTime.split(":")
-            if (parts.size == 2) {
-                cal.set(Calendar.HOUR_OF_DAY, parts[0].toInt())
-                cal.set(Calendar.MINUTE, parts[1].toInt())
-                cal.set(Calendar.SECOND, 0)
-                cal.set(Calendar.MILLISECOND, 0)
-                cal.timeInMillis
-            } else null
-        } catch (_: Exception) { null }
+        val exactDueTime = if (task.dueDate != null && task.dueTime != null) {
+            try {
+                val cal = Calendar.getInstance().apply { timeInMillis = task.dueDate }
+                val parts = task.dueTime.split(":")
+                if (parts.size == 2) {
+                    cal.set(Calendar.HOUR_OF_DAY, parts[0].toInt())
+                    cal.set(Calendar.MINUTE, parts[1].toInt())
+                    cal.set(Calendar.SECOND, 0)
+                    cal.set(Calendar.MILLISECOND, 0)
+                    cal.timeInMillis
+                } else null
+            } catch (_: Exception) {
+                null
+            }
+        } else null
 
-        if (exactDueTime == null) return
-
-        offsets.forEachIndexed { index, offset ->
-            val triggerTime = exactDueTime - offset
-            if (triggerTime > now) {
-                val intent = Intent(context, ReminderReceiver::class.java).apply {
-                    action = ReminderReceiver.ACTION_TASK_REMINDER
-                    putExtra(ReminderReceiver.EXTRA_TASK_ID, task.id)
-                }
-
-                val requestCode = getOffsetRequestCode(task.id, index)
-                val pendingIntent = PendingIntent.getBroadcast(
-                    context,
-                    requestCode,
-                    intent,
-                    PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
-                )
-
-                try {
-                    if (offset == 0L) {
-                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-                            val hasExactPermission = alarmManager.canScheduleExactAlarms()
-                            if (hasExactPermission) {
-                                alarmManager.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, triggerTime, pendingIntent)
-                            } else {
-                                alarmManager.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, triggerTime, pendingIntent)
-                            }
-                        } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-                            alarmManager.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, triggerTime, pendingIntent)
-                        } else {
-                            alarmManager.setExact(AlarmManager.RTC_WAKEUP, triggerTime, pendingIntent)
-                        }
-                    } else {
-                        alarmManager.set(AlarmManager.RTC_WAKEUP, triggerTime, pendingIntent)
-                    }
-                } catch (e: Exception) {
-                    Log.e("AlarmSchedulerHelper", "Failed to schedule alarm for task ${task.id} index $index", e)
+        if (exactDueTime != null) {
+            offsets.forEachIndexed { index, offset ->
+                val triggerTime = exactDueTime - offset
+                if (triggerTime > now) {
+                    scheduleTrigger(
+                        context = context,
+                        alarmManager = alarmManager,
+                        taskId = task.id,
+                        requestCode = getOffsetRequestCode(task.id, index),
+                        triggerTime = triggerTime,
+                        exact = (offset == 0L)
+                    )
                 }
             }
+        }
+
+        // Schedule custom reminderTime (e.g., advance offset like 15/30 min, standalone reminder, or snooze)
+        val reminderTrigger = task.reminderTime
+        val alreadyCoveredByOffsets = exactDueTime != null && offsets.any { offset ->
+            abs((exactDueTime - offset) - reminderTrigger) <= 1000L
+        }
+        if (reminderTrigger > now && !alreadyCoveredByOffsets) {
+            scheduleTrigger(
+                context = context,
+                alarmManager = alarmManager,
+                taskId = task.id,
+                requestCode = getSnoozeRequestCode(task.id),
+                triggerTime = reminderTrigger,
+                exact = true
+            )
+        }
+    }
+
+    fun scheduleExactReminder(context: Context, taskId: Int, triggerTime: Long) {
+        if (taskId <= 0 || triggerTime <= System.currentTimeMillis()) return
+        val prefs = context.getSharedPreferences("fabitodo_preferences", Context.MODE_PRIVATE)
+        if (!prefs.getBoolean("global_notifications_enabled", true)) return
+
+        val alarmManager = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
+        scheduleTrigger(
+            context = context,
+            alarmManager = alarmManager,
+            taskId = taskId,
+            requestCode = getSnoozeRequestCode(taskId),
+            triggerTime = triggerTime,
+            exact = true
+        )
+    }
+
+    private fun scheduleTrigger(
+        context: Context,
+        alarmManager: AlarmManager,
+        taskId: Int,
+        requestCode: Int,
+        triggerTime: Long,
+        exact: Boolean
+    ) {
+        val intent = Intent(context, ReminderReceiver::class.java).apply {
+            action = ReminderReceiver.ACTION_TASK_REMINDER
+            putExtra(ReminderReceiver.EXTRA_TASK_ID, taskId)
+        }
+
+        val pendingIntent = PendingIntent.getBroadcast(
+            context,
+            requestCode,
+            intent,
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        )
+
+        try {
+            if (exact) {
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                    if (alarmManager.canScheduleExactAlarms()) {
+                        alarmManager.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, triggerTime, pendingIntent)
+                    } else {
+                        alarmManager.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, triggerTime, pendingIntent)
+                    }
+                } else {
+                    alarmManager.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, triggerTime, pendingIntent)
+                }
+            } else {
+                alarmManager.set(AlarmManager.RTC_WAKEUP, triggerTime, pendingIntent)
+            }
+        } catch (e: Exception) {
+            Log.e("AlarmSchedulerHelper", "Failed to schedule alarm for task $taskId code $requestCode", e)
         }
     }
 
     fun cancelTaskAlarms(context: Context, task: Task) {
         val alarmManager = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
 
-        for (index in 0 until offsets.size) {
+        for (index in offsets.indices) {
             val intent = Intent(context, ReminderReceiver::class.java).apply {
                 action = ReminderReceiver.ACTION_TASK_REMINDER
             }
@@ -124,6 +183,15 @@ object AlarmSchedulerHelper {
             alarmManager.cancel(snoozePendingIntent)
             snoozePendingIntent.cancel()
         }
+    }
+
+    fun cancelAllAlarms(context: Context, tasks: List<Task>) {
+        tasks.forEach { cancelTaskAlarms(context, it) }
+    }
+
+    fun rescheduleAllActiveAlarms(context: Context, tasks: List<Task>) {
+        tasks.filter { it.reminderTime != null && !it.isCompleted && !it.isDeleted }
+            .forEach { scheduleTaskAlarms(context, it) }
     }
 
     fun computeNextRepeatSchedule(task: Task): Pair<Long, Long?>? {

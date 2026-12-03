@@ -80,6 +80,17 @@ class TaskRepository(
         }
     }
 
+    suspend fun wipeAllLocalData() {
+        val allLocalTasks = taskDao.getAllTasksIncludeDeletedSync()
+        com.fabian.todolist.util.AlarmSchedulerHelper.cancelAllAlarms(context, allLocalTasks)
+        taskDao.deleteAllTasks()
+        context.getSharedPreferences("fabitodo_preferences", Context.MODE_PRIVATE)
+            .edit()
+            .remove("last_firestore_sync_time")
+            .apply()
+        notifyWidget()
+    }
+
     suspend fun getTaskById(id: Int): Task? {
         return taskDao.getTaskById(id)
     }

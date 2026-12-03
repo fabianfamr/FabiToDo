@@ -121,6 +121,23 @@ fun SettingsDialogRouter(
 
     if (currentDestination == SettingsDestinations.ABOUT) {
         com.fabian.todolist.ui.AboutScreen(
+            onBackClick = { onDestinationChanged(SettingsDestinations.NONE) },
+            onUpdatesClick = { onDestinationChanged(SettingsDestinations.UPDATES) },
+            onChangelogClick = { onDestinationChanged(SettingsDestinations.CHANGELOG) }
+        )
+    }
+
+    if (currentDestination == SettingsDestinations.UPDATES) {
+        UpdatesSettingsDialog(
+            settingsViewModel = settingsViewModel,
+            onOpenChangelog = { onDestinationChanged(SettingsDestinations.CHANGELOG) },
+            onDismiss = { onDestinationChanged(SettingsDestinations.NONE) }
+        )
+    }
+
+    if (currentDestination == SettingsDestinations.CHANGELOG) {
+        com.fabian.todolist.ui.ChangelogScreen(
+            settingsViewModel = settingsViewModel,
             onBackClick = { onDestinationChanged(SettingsDestinations.NONE) }
         )
     }

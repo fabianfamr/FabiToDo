@@ -28,6 +28,9 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
+import android.widget.Toast
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.testTag
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.fabian.todolist.R
 import com.fabian.todolist.ui.SettingsViewModel
@@ -40,6 +43,7 @@ fun SecuritySettingsDialog(
     taskViewModel: TaskViewModel,
     onDismiss: () -> Unit
 ) {
+    val context = LocalContext.current
     val requireBiometrics by settingsViewModel.requireBiometrics.collectAsStateWithLifecycle()
     val secureScreenMode by settingsViewModel.secureScreenMode.collectAsStateWithLifecycle()
     val encryptBackups by settingsViewModel.encryptBackups.collectAsStateWithLifecycle()
@@ -251,12 +255,19 @@ fun SecuritySettingsDialog(
             confirmButton = {
                 Button(
                     onClick = {
-                        taskViewModel.emptyTrash()
                         showWipeConfirmDialog = false
+                        taskViewModel.wipeAllLocalData {
+                            Toast.makeText(
+                                context,
+                                context.getString(R.string.toast_data_wiped),
+                                Toast.LENGTH_LONG
+                            ).show()
+                        }
                     },
+                    modifier = Modifier.testTag("confirm_wipe_data_button"),
                     colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error)
                 ) {
-                    Text(stringResource(R.string.empty_trash_action))
+                    Text(stringResource(R.string.security_wipe_confirm_btn))
                 }
             },
             dismissButton = {

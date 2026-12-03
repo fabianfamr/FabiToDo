@@ -23,6 +23,9 @@ interface TaskDao {
     @Query("DELETE FROM tasks WHERE isDeleted = 1")
     suspend fun emptyTrash()
 
+    @Query("DELETE FROM tasks")
+    suspend fun deleteAllTasks()
+
     @Query("SELECT * FROM tasks WHERE id = :id")
     suspend fun getTaskById(id: Int): Task?
 

@@ -42,4 +42,6 @@ object AppColors {
     val SettingsNotifications = Color(0xFFD4823B)
     val SettingsBackup = Color(0xFF455A64)
     val SettingsSecurity = Color(0xFFE53935)
+    val SettingsUpdates = Color(0xFF00897B)
+    val SettingsChangelog = Color(0xFF5C6BC0)
 }

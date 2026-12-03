@@ -126,6 +126,7 @@ fun TaskScreen(
     var draftDueDate by rememberSaveable { mutableStateOf<Long?>(null) }
     var showAddCategoryDialog by rememberSaveable { mutableStateOf(false) }
     var showSettingsDialog by rememberSaveable { mutableStateOf(false) }
+    var initialSettingsDestination by rememberSaveable { mutableStateOf(SettingsDestinations.NONE) }
     var showStatsDialog by rememberSaveable { mutableStateOf(false) }
     var showFocusDrawer by rememberSaveable { mutableStateOf(false) }
     var showEmptyTrashDialog by rememberSaveable { mutableStateOf(false) }
@@ -139,6 +140,7 @@ fun TaskScreen(
     }
 
     val shouldShowSettings by viewModel.shouldShowSettings.collectAsStateWithLifecycle()
+    val requestedSettingsDestination by viewModel.requestedSettingsDestination.collectAsStateWithLifecycle()
     val shouldShowAddDialog by viewModel.shouldShowAddDialog.collectAsStateWithLifecycle()
     val confirmOnDelete by settingsViewModel.confirmOnDelete.collectAsStateWithLifecycle()
     val hapticFeedbackOnComplete by settingsViewModel.hapticFeedbackOnComplete.collectAsStateWithLifecycle()
@@ -197,10 +199,27 @@ fun TaskScreen(
         draftDueDate = null
     }
 
-    LaunchedEffect(shouldShowSettings) {
-        if (shouldShowSettings) {
+    LaunchedEffect(shouldShowSettings, requestedSettingsDestination) {
+        if (shouldShowSettings || requestedSettingsDestination != null) {
+            initialSettingsDestination = requestedSettingsDestination ?: SettingsDestinations.NONE
             showSettingsDialog = true
             viewModel.setShouldShowSettings(false)
+            viewModel.consumeRequestedSettingsDestination()
+        }
+    }
+
+    LaunchedEffect(Unit) {
+        if (settingsViewModel.shouldShowWhatsNewPrompt()) {
+            settingsViewModel.markWhatsNewSeen()
+            val result = snackbarHostState.showSnackbar(
+                message = context.getString(R.string.changelog_whats_new_title, com.fabian.todolist.BuildConfig.VERSION_NAME),
+                actionLabel = context.getString(R.string.changelog_whats_new_action),
+                duration = SnackbarDuration.Long
+            )
+            if (result == SnackbarResult.ActionPerformed) {
+                initialSettingsDestination = SettingsDestinations.CHANGELOG
+                showSettingsDialog = true
+            }
         }
     }
 
@@ -946,7 +965,11 @@ fun TaskScreen(
             settingsViewModel = settingsViewModel,
             authViewModel = authViewModel,
             onNavigateToGoogleLogin = onNavigateToGoogleLogin,
-            onDismiss = { showSettingsDialog = false }
+            initialDestination = initialSettingsDestination,
+            onDismiss = {
+                showSettingsDialog = false
+                initialSettingsDestination = SettingsDestinations.NONE
+            }
         )
     }
 

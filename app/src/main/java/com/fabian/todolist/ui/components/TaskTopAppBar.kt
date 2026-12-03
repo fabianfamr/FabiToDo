@@ -76,10 +76,10 @@ fun TaskTopAppBar(
             if (showNavigationIcon) {
                 Surface(
                     onClick = onMenuClick,
-                    shape = RoundedCornerShape(12.dp),
+                    shape = RoundedCornerShape(14.dp),
                     color = MaterialTheme.colorScheme.surfaceContainerHigh,
                     border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)),
-                    modifier = Modifier.padding(start = 12.dp).size(40.dp)
+                    modifier = Modifier.padding(start = 10.dp).size(48.dp)
                 ) {
                     Box(contentAlignment = Alignment.Center, modifier = Modifier.fillMaxSize()) {
                         Icon(
@@ -97,10 +97,10 @@ fun TaskTopAppBar(
             // Sort Button (Mobile & Tablet)
             Surface(
                 onClick = onSortClick,
-                shape = RoundedCornerShape(12.dp),
+                shape = RoundedCornerShape(14.dp),
                 color = MaterialTheme.colorScheme.surfaceContainerHigh,
                 border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)),
-                modifier = Modifier.padding(end = 6.dp).size(40.dp)
+                modifier = Modifier.padding(end = 6.dp).size(48.dp)
             ) {
                 Box(contentAlignment = Alignment.Center, modifier = Modifier.fillMaxSize()) {
                     Icon(
@@ -115,10 +115,10 @@ fun TaskTopAppBar(
             // Search Button (Mobile & Tablet)
             Surface(
                 onClick = onToggleSearch,
-                shape = RoundedCornerShape(12.dp),
+                shape = RoundedCornerShape(14.dp),
                 color = MaterialTheme.colorScheme.surfaceContainerHigh,
                 border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)),
-                modifier = Modifier.padding(end = 12.dp).size(40.dp)
+                modifier = Modifier.padding(end = 10.dp).size(48.dp)
             ) {
                 Box(contentAlignment = Alignment.Center, modifier = Modifier.fillMaxSize()) {
                     Icon(
